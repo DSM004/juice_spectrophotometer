@@ -1,107 +1,180 @@
 """
-logger.py: save the Arduino's serial output to a CSV file on your laptop
-==========================================================================
-The Nano prints one CSV line per reading over USB (e.g. "F1,F2,...,NIR" values).
-This script adds the laptop's time and a sample LABEL to each line and saves it in
-data/raw/YYYY-MM-DD_HHMM_<test>.csv, the format that pipeline.py reads.
+logger.py  -  laptop-side logger for the juice spectrophotometer
+-----------------------------------------------------------------
+Reads CSV lines from the Nano over USB, adds a laptop timestamp and
+the label you are currently using, and writes everything to
+    data/raw/YYYY-MM-DD_HHMM_<run_name>.csv
 
-Run (from the repo's top folder; close the Arduino Serial Monitor first!):
-    python analysis/logger.py T3_dye_series
-While it runs:
-    type a new label and press Enter to change it, e.g.   dark   blank   c25   c100
-    type  q  and press Enter (or press Ctrl+C) to stop.
-Labels the pipeline understands: dark, blank, c<number> (concentration in %).
+Usage
+-----
+    python analysis/logger.py <run_name> [--port /dev/cu.usbmodemXXXX]
 
-Needs: pip install pyserial
+While it is running, type at the prompt and press Enter:
+
+    apple_f1      set the label; every row from now on carries it
+    /w            tell the Nano to switch to the WHITE LED
+    /v            tell the Nano to switch to the 405 nm LED
+    /d            tell the Nano to turn the LEDs off (dark reading)
+    /n            show how many rows have been written so far
+    /q            stop and close the file
+
+Anything starting with '/' is sent to the Nano as a command and is NOT
+recorded as a label, so you can switch source mid-run without closing
+the port or opening the Arduino Serial Monitor.
+
+Close the Arduino Serial Monitor before running this: only one program
+can hold the port.
+
 Licence: MIT
 """
 
-import csv
 import sys
+import csv
 import threading
-import time
-from datetime import datetime
+import argparse
 from pathlib import Path
+from datetime import datetime
 
-import serial                      # from the pyserial package
+import serial
 from serial.tools import list_ports
 
-BAUD = 115200                      # must match Serial.begin(...) in the Arduino sketch
-DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
+BAUD = 115200
+OUT_DIR = Path("data/raw")
+
+# Commands the sketch understands. Anything else typed after '/' is refused
+# here rather than being sent and silently ignored by the Nano.
+COMMANDS = {"w": "white LED", "v": "405 nm LED", "d": "LEDs off (dark)"}
+
+stop_flag = threading.Event()
+label_lock = threading.Lock()
+current_label = ""
+row_count = 0
 
 
-def find_port():
-    """Pick the Nano's port automatically (a 'usbmodem' port on a Mac)."""
-    ports = [p.device for p in list_ports.comports()]
-    for p in ports:
-        if "usbmodem" in p or "ACM" in p or "COM" in p:
-            return p
-    sys.exit(f"No Arduino port found. Ports seen: {ports}. Is it plugged in, "
-             "and is the Serial Monitor closed?")
+def find_port(explicit=None):
+    """Pick the Nano's serial port."""
+    if explicit:
+        return explicit
+    candidates = [p.device for p in list_ports.comports()
+                  if "usbmodem" in p.device or "ACM" in p.device or "USB" in p.device]
+    if not candidates:
+        sys.exit("No serial port found. Plug the Nano in, or pass --port.")
+    if len(candidates) > 1:
+        print("Several ports found:")
+        for c in candidates:
+            print("   ", c)
+        sys.exit("Pass the right one with --port.")
+    return candidates[0]
+
+
+def reader(ser, writer, fh):
+    """Background thread: every line from the Nano becomes a CSV row."""
+    global row_count
+    while not stop_flag.is_set():
+        try:
+            raw = ser.readline()
+        except serial.SerialException:
+            print("\n[serial closed]")
+            stop_flag.set()
+            return
+        if not raw:
+            continue
+        line = raw.decode("utf-8", errors="replace").strip()
+        if not line:
+            continue
+        if line.startswith("#"):          # sketch comment, never recorded
+            print(f"  [nano] {line}")
+            continue
+        if line == "read failed":
+            print("  [nano] read failed - check the I2C wiring")
+            continue
+        with label_lock:
+            lab = current_label
+        writer.writerow([datetime.now().isoformat(timespec="milliseconds"), lab]
+                        + line.split(","))
+        fh.flush()                        # survive a crash or an unplug
+        row_count += 1
 
 
 def main():
-    test_name = sys.argv[1] if len(sys.argv) > 1 else "test"
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    out_path = DATA_DIR / f"{datetime.now():%Y-%m-%d_%H%M}_{test_name}.csv"
+    global current_label, row_count
 
-    port = find_port()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("run_name", help="short name for this run, e.g. day0_classification")
+    ap.add_argument("--port", default=None)
+    args = ap.parse_args()
+
+    port = find_port(args.port)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
+    out = OUT_DIR / f"{stamp}_{args.run_name}.csv"
+
+    print(f"Port   : {port}")
+    print(f"Writing: {out}")
+
     ser = serial.Serial(port, BAUD, timeout=1)
-    time.sleep(2)                  # give the board a moment after opening the port
-    ser.reset_input_buffer()
+    # Deliberately NO reset_input_buffer() here. The sketch prints its header
+    # about a second after the port opens; flushing the buffer threw it away
+    # and every column came out as col0, col1, ...
 
-    state = {"label": "dark", "running": True}
+    fh = out.open("w", newline="")
+    writer = csv.writer(fh)
 
-    def read_keyboard():
-        """Runs in the background: each line you type becomes the new label."""
-        while state["running"]:
+    # First non-empty line from the Nano is the channel header.
+    header = ""
+    while not header:
+        header = ser.readline().decode("utf-8", errors="replace").strip()
+    if not header.startswith("F1"):
+        print(f"\nWARNING: expected the header to start with F1, got:\n  {header}")
+        print("If these are not channel names, reset the Nano and restart.\n")
+    writer.writerow(["pc_time", "label"] + header.split(","))
+    fh.flush()
+    print(f"Header : {header}\n")
+
+    t = threading.Thread(target=reader, args=(ser, writer, fh), daemon=True)
+    t.start()
+
+    print("Type a label and press Enter. /w /v /d to switch source, /q to stop.\n")
+    try:
+        while not stop_flag.is_set():
             try:
-                text = input().strip()
+                entry = input().strip()
             except EOFError:
                 break
-            if text.lower() == "q":
-                state["running"] = False
-            elif text:
-                state["label"] = text
-                print(f"  -> label is now '{text}'")
 
-    threading.Thread(target=read_keyboard, daemon=True).start()
+            if not entry:
+                continue
 
-    print(f"Logging from {port} to {out_path}")
-    print("Current label: 'dark'. Type a new label + Enter to change it; 'q' + Enter to stop.\n")
-
-    header_written = False
-    n_rows = 0
-    with open(out_path, "w", newline="") as f:
-        writer = csv.writer(f)
-        try:
-            while state["running"]:
-                line = ser.readline().decode("utf-8", errors="ignore").strip()
-                if not line:
+            if entry.startswith("/"):
+                cmd = entry[1:].lower()
+                if cmd in ("q", "quit", "exit"):
+                    break
+                if cmd == "n":
+                    print(f"  [{row_count} rows written]")
                     continue
-                parts = [p.strip() for p in line.split(",")]
-
-                # The sketch's first line is a header (column names, not numbers)
-                if not header_written and not parts[0].replace(".", "").replace("-", "").isdigit():
-                    writer.writerow(["pc_time", "label"] + parts)
-                    header_written = True
-                    print("Header:", line)
+                if cmd in COMMANDS:
+                    ser.write(cmd.encode())
+                    ser.flush()
+                    print(f"  -> Nano: {COMMANDS[cmd]}")
                     continue
-                if not header_written:      # no header from the sketch: make a generic one
-                    writer.writerow(["pc_time", "label"] + [f"col{i}" for i in range(len(parts))])
-                    header_written = True
+                print(f"  unknown command '/{cmd}'. Use /w /v /d /n /q")
+                continue
 
-                writer.writerow([datetime.now().isoformat(timespec="milliseconds"),
-                                 state["label"]] + parts)
-                f.flush()                   # save every line straight away
-                n_rows += 1
-                print(f"[{state['label']}] {line}")
-        except KeyboardInterrupt:
-            pass
-        finally:
-            state["running"] = False
-            ser.close()
-    print(f"\nStopped. {n_rows} rows saved to {out_path}")
+            with label_lock:
+                lab = current_label
+            stamp = datetime.now().isoformat(timespec="milliseconds")
+            writer.writerow([stamp, lab] + line.split(","))
+            fh.flush()
+            row_count += 1
+            print(f"[{row_count:4d}] {lab or '-':<12s} {line}", flush=True)                    
+    except KeyboardInterrupt:
+        pass
+    finally:
+        stop_flag.set()
+        t.join(timeout=2)
+        ser.close()
+        fh.close()
+        print(f"\nStopped. {row_count} rows -> {out}")
 
 
 if __name__ == "__main__":
