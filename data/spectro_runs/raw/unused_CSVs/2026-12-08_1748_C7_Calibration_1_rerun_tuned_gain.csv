@@ -1,0 +1,4 @@
+pc_time,label,F1,F2,FZ,F3,F4,F5,FY,FXL,F6,F7,F8,NIR,VIS,led,gain,atime,astep,tsl_full,tsl_ir,tsl_vis,tsl_gain,tsl_ms,temp_c,humid_pct,phase,cycle,src
+2026-12-08T17:48:07.015,,F1,F2,FZ,F3,F4,F5,FY,FXL,F6,F7,F8,NIR,VIS,led,gain,atime,astep,tsl_full,tsl_ir,tsl_vis,tsl_gain,tsl_ms,temp_c,humid_pct,phase,cycle,src
+2026-12-08T17:48:12.324,swap,15355.8,17396.6,16983.9,22433.1,28392.0,22618.9,50312.0,58355.5,49836.3,34577.7,17761.6,17129.4,59992.1,1,128.0,99,599,255,55,200,428,600,24.34,38.2,lit,1,white
+2026-12-08T17:48:17.783,swap,15489.9,17556.9,17160.5,22670.3,28613.6,22801.3,50709.7,58796.1,50176.8,34824.7,17909.7,17288.0,59992.7,1,128.0,99,599,255,55,200,428,600,24.38,38.1,lit,1,white
