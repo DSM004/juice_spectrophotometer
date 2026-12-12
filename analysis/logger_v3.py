@@ -39,7 +39,9 @@ from serial.tools import list_ports
 
 BAUD = 115200
 OUT_DIR = Path("data/raw")
-COMMANDS = {"w": "white LED", "v": "405 nm LED", "d": "LEDs off (dark)"}
+COMMANDS = {"w": "white LED", "v": "405 nm LED", "d": "LEDs off (dark)",
+            "g": "TSL2591 gain -> next step",
+            "t": "TSL2591 integration -> next step"}
 
 # All shared state lives in one dict. Threads mutate its keys, which means
 # no 'global' declarations anywhere and no UnboundLocalError surprises.

@@ -1,0 +1,236 @@
+[
+ {
+  "sample": "applef1",
+  "raw_csv": "2026-12-03_1140_new_day_1_HOME_classification_Freshness_day2.csv",
+  "juice": "apple",
+  "no_match": false,
+  "P": {
+   "apple": 1.0,
+   "orange": 0.0,
+   "pineapple": 0.0
+  },
+  "features": {
+   "r1": 4.29166,
+   "r2": 2.50753,
+   "r3": 15.07674,
+   "r4": 0.03724
+  },
+  "conc_pct": 125.33,
+  "conc_sd_pct": 4.23,
+  "conc_ci95": [
+   117.05,
+   133.61
+  ],
+  "conc_channel": "A450",
+  "warnings": [
+   "outside the calibrated range 10-100 %",
+   "beyond the linear limit 100 %: dilute"
+  ]
+ },
+ {
+  "sample": "applef2",
+  "raw_csv": "2026-12-03_1140_new_day_1_HOME_classification_Freshness_day2.csv",
+  "juice": "apple",
+  "no_match": false,
+  "P": {
+   "apple": 1.0,
+   "orange": 0.0,
+   "pineapple": 0.0
+  },
+  "features": {
+   "r1": 4.34893,
+   "r2": 2.53547,
+   "r3": 15.34736,
+   "r4": 0.01198
+  },
+  "conc_pct": 124.84,
+  "conc_sd_pct": 3.91,
+  "conc_ci95": [
+   117.19,
+   132.49
+  ],
+  "conc_channel": "A450",
+  "warnings": [
+   "outside the calibrated range 10-100 %",
+   "beyond the linear limit 100 %: dilute"
+  ]
+ },
+ {
+  "sample": "applef3",
+  "raw_csv": "2026-12-03_1140_new_day_1_HOME_classification_Freshness_day2.csv",
+  "juice": "apple",
+  "no_match": false,
+  "P": {
+   "apple": 1.0,
+   "orange": 0.0,
+   "pineapple": 0.0
+  },
+  "features": {
+   "r1": 4.34502,
+   "r2": 2.53199,
+   "r3": 15.32546,
+   "r4": 0.05488
+  },
+  "conc_pct": 124.84,
+  "conc_sd_pct": 3.91,
+  "conc_ci95": [
+   117.19,
+   132.5
+  ],
+  "conc_channel": "A450",
+  "warnings": [
+   "outside the calibrated range 10-100 %",
+   "beyond the linear limit 100 %: dilute"
+  ]
+ },
+ {
+  "sample": "orangef1",
+  "raw_csv": "2026-12-03_1140_new_day_1_HOME_classification_Freshness_day2.csv",
+  "juice": "orange",
+  "no_match": false,
+  "P": {
+   "apple": 0.0,
+   "orange": 1.0,
+   "pineapple": 0.0
+  },
+  "features": {
+   "r1": 1.79747,
+   "r2": 1.47061,
+   "r3": 1.86926,
+   "r4": 0.15541
+  },
+  "conc_pct": 39.24,
+  "conc_sd_pct": 1.34,
+  "conc_ci95": [
+   36.62,
+   41.86
+  ],
+  "conc_channel": "A405",
+  "warnings": []
+ },
+ {
+  "sample": "orangef2",
+  "raw_csv": "2026-12-03_1140_new_day_1_HOME_classification_Freshness_day2.csv",
+  "juice": "orange",
+  "no_match": false,
+  "P": {
+   "apple": 0.0,
+   "orange": 1.0,
+   "pineapple": 0.0
+  },
+  "features": {
+   "r1": 1.79719,
+   "r2": 1.47056,
+   "r3": 1.87097,
+   "r4": 0.15503
+  },
+  "conc_pct": 39.3,
+  "conc_sd_pct": 1.34,
+  "conc_ci95": [
+   36.68,
+   41.92
+  ],
+  "conc_channel": "A405",
+  "warnings": []
+ },
+ {
+  "sample": "orangef3",
+  "raw_csv": "2026-12-03_1140_new_day_1_HOME_classification_Freshness_day2.csv",
+  "juice": "orange",
+  "no_match": false,
+  "P": {
+   "apple": 0.0,
+   "orange": 1.0,
+   "pineapple": 0.0
+  },
+  "features": {
+   "r1": 1.79679,
+   "r2": 1.47041,
+   "r3": 1.86666,
+   "r4": 0.1551
+  },
+  "conc_pct": 39.2,
+  "conc_sd_pct": 1.34,
+  "conc_ci95": [
+   36.58,
+   41.82
+  ],
+  "conc_channel": "A405",
+  "warnings": []
+ },
+ {
+  "sample": "pinef1",
+  "raw_csv": "2026-12-03_1140_new_day_1_HOME_classification_Freshness_day2.csv",
+  "juice": "pineapple",
+  "no_match": false,
+  "P": {
+   "apple": 0.0,
+   "orange": 0.0,
+   "pineapple": 1.0
+  },
+  "features": {
+   "r1": 1.50821,
+   "r2": 1.28201,
+   "r3": 1.68042,
+   "r4": 0.0513
+  },
+  "conc_pct": 80.86,
+  "conc_sd_pct": 4.29,
+  "conc_ci95": [
+   72.44,
+   89.28
+  ],
+  "conc_channel": "A450",
+  "warnings": []
+ },
+ {
+  "sample": "pinef2",
+  "raw_csv": "2026-12-03_1140_new_day_1_HOME_classification_Freshness_day2.csv",
+  "juice": "pineapple",
+  "no_match": false,
+  "P": {
+   "apple": 0.0,
+   "orange": 0.0,
+   "pineapple": 1.0
+  },
+  "features": {
+   "r1": 1.5087,
+   "r2": 1.28277,
+   "r3": 1.67677,
+   "r4": 0.05409
+  },
+  "conc_pct": 80.87,
+  "conc_sd_pct": 4.3,
+  "conc_ci95": [
+   72.45,
+   89.29
+  ],
+  "conc_channel": "A450",
+  "warnings": []
+ },
+ {
+  "sample": "pinef3",
+  "raw_csv": "2026-12-03_1140_new_day_1_HOME_classification_Freshness_day2.csv",
+  "juice": "pineapple",
+  "no_match": false,
+  "P": {
+   "apple": 0.0,
+   "orange": 0.0,
+   "pineapple": 1.0
+  },
+  "features": {
+   "r1": 1.50848,
+   "r2": 1.28108,
+   "r3": 1.67624,
+   "r4": 0.05605
+  },
+  "conc_pct": 80.9,
+  "conc_sd_pct": 4.3,
+  "conc_ci95": [
+   72.48,
+   89.32
+  ],
+  "conc_channel": "A450",
+  "warnings": []
+ }
+]
